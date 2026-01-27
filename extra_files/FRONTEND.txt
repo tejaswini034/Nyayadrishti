@@ -1,0 +1,183 @@
+FRONTEND: Next.js–based React
+npx create-next-app@latest frontend --typescript                         
+√ Which linter would you like to use? » ESLint
+√ Would you like to use React Compiler? ... No / Yes - No
+√ Would you like to use Tailwind CSS? ... No / Yes - Yes
+√ Would you like your code inside a `src/` directory? ... No / Yes - yes
+√ Would you like to use App Router? (recommended) ... No / Yes - yes
+√ Would you like to customize the import alias (`@/*` by default)? ... No / Yes - yes
+
+Frontend structure:
+frontend/
+├── public/
+│   ├── logo.png
+│   └── favicon.ico
+│
+├── src/
+│   ├── app/
+│   │   ├── layout.tsx                 # Global layout (Navbar, theme, language)
+│   │   ├── globals.css                # Global styles (you already asked for this) - done
+│   │
+│   │   ├── page.tsx                   # HOME (public)
+│   │
+│   │   ├── analytics/
+│   │   │   ├── page.tsx               # Analytics (public) - done
+│   │   │   ├── loading.tsx
+│   │   │   └── error.tsx
+│   │
+│   │   ├── anomaly-detection/
+│   │   │   ├── page.tsx               # Anomaly Detection (public)
+│   │   │   ├── loading.tsx
+│   │   │   └── error.tsx
+│   │
+│   │   ├── ai-predictions/
+│   │   │   ├── page.tsx               # AI Predictions (public)
+│   │   │   ├── loading.tsx
+│   │   │   └── error.tsx
+│   │
+│   │   ├── search/
+│   │   │   ├── page.tsx               # Search by CNR / Judge / Lawyer (public) - done
+│   │   │   └── [query]/               # Dynamic result page
+│   │   │       └── page.tsx - done
+│   │
+│   │   ├── login/
+│   │   │   └── page.tsx               # Login page - done
+│   │
+│   │   ├── set-password/
+│   │   │   └── page.tsx               # First-time login → set password - done
+│   │
+│   │   ├── (protected)/               # 🔐 AUTHENTICATED AREA (route group)
+│   │   │   ├── layout.tsx             # Sidebar layout
+│   │   │
+│   │   │   ├── dashboard/
+│   │   │   │   ├── judge/
+│   │   │   │   │   ├── page.tsx        # Judge Dashboard - done
+│   │   │   │   │   ├── loading.tsx
+│   │   │   │   │   └── error.tsx
+│   │   │   │
+│   │   │   │   └── lawyer/
+│   │   │   │       ├── page.tsx        # Lawyer Dashboard - done
+│   │   │   │       ├── loading.tsx
+│   │   │   │       └── error.tsx
+│   │   │
+│   │   │   ├── alerts/
+│   │   │   │   └── page.tsx            # Alerts page (shared)
+│   │   │
+│   │   │   └── profile/
+│   │   │       └── page.tsx            # Profile / logout (optional)
+│   │
+│   │   └── not-found.tsx               # Global 404
+│   │
+│   ├── components/
+│   │   ├── navbar/
+│   │   │   ├── Navbar.tsx - done
+│   │   │   ├── LanguageSwitcher.tsx - done
+│   │   │   └── ThemeToggle.tsx - done
+│   │   │
+│   │   ├── sidebar/
+│   │   │   ├── Sidebar.tsx - done
+│   │   │   └── SidebarItem.tsx - done
+│   │   │
+│   │   ├── analytics/
+│   │   │   ├── CaseFunnel.tsx - done
+│   │   │   ├── StageTimeline.tsx
+│   │   │   ├── CourtPerformance.tsx - done
+│   │   │   ├── FilingVsDisposal.tsx - done
+│   │   │   └── StageSankey.tsx - done
+│   │   │
+│   │   ├── anomalies/
+│   │   │   ├── LongPendingList.tsx
+│   │   │   ├── InactivityTable.tsx
+│   │   │   ├── StageStagnation.tsx
+│   │   │   └── ReopenedCases.tsx
+│   │   │
+│   │   ├── predictions/
+│   │   │   ├── DisposalPrediction.tsx
+│   │   │   ├── RiskScoring.tsx
+│   │   │   └── SimilarCases.tsx
+│   │   │
+│   │   ├── dashboard/
+│   │   │   ├── JudgeAnalytics.tsx
+│   │   │   ├── JudgeCaseTable.tsx
+│   │   │   ├── JudgeAlerts.tsx
+│   │   │   ├── LawyerAnalytics.tsx
+│   │   │   ├── LawyerCases.tsx
+│   │   │   └── LawyerReminders.tsx
+│   │   │
+│   │   ├── search/
+│   │   │   ├── SearchInput.tsx - done
+│   │   │   ├── SearchResults.tsx - done
+│   │   │   └── DisambiguationList.tsx - done
+│   │   │
+│   │   ├── ui/
+│   │   │   ├── Card.tsx - done
+│   │   │   ├── Button.tsx - done
+│   │   │   ├── Badge.tsx - done
+│   │   │   ├── Table.tsx - done
+│   │   │   └── Modal.tsx 
+│   │   │
+│   │   └── charts/
+│   │       ├── LineChart.tsx
+│   │       ├── BarChart.tsx
+│   │       ├── FunnelChart.tsx
+│   │       └── SankeyChart.tsx
+│   │
+│   ├── lib/
+│   │   ├── api.ts                     # fetch wrapper (FastAPI calls)
+│   │   ├── auth.ts                    # token helpers
+│   │   ├── constants.ts
+│   │   └── utils.ts
+│   │
+│   ├── context/
+│   │   ├── AuthContext.tsx - done
+│   │   ├── ThemeContext.tsx - done
+│   │   └── LanguageContext.tsx - done
+│   │
+│   ├── hooks/
+│   │   ├── useAuth.ts - done
+│   │   ├── useFetch.ts
+│   │   └── useDebounce.ts - done
+│   │
+│   ├── types/
+│   │   ├── analytics.ts - done
+│   │   ├── anomalies.ts - done
+│   │   ├── predictions.ts - done
+│   │   ├── judge.ts - done
+│   │   ├── lawyer.ts - done
+│   │   └── auth.ts - done
+│   │   └── search.ts - done
+│   │
+│   └── middleware.ts                 # Route protection (judge/lawyer)
+│
+├── .env.local
+├── next.config.ts - done
+├── tailwind.config.ts - done
+├── postcss.config.mjs - done
+├── tsconfig.json - done
+└── package.json - done
+---------------------------------------
+
+1. Pages: Home (index.tsx), Analytics, AI Predictions, Anomaly Detection, Login, Set Password, Judge Dashboard, Login Dashboard, search by cnr page. For all the pages the standard colours are to be:
+background-color: #f8fafc;
+color: #0f172a;
+The navbar at the top should have the day/night option, languages option(English, Hindi, Tamil, Kannada), Login button, 'search by CNR/search by judge/search by lawyer' option (entering the CNR and pressing enter will open a page that provides all the details related to the cnr number from the cases table. Similarly for judge and lawyer - the backend code which I have provided will have this logic - refer to backend_logic.txt).
+The sidebar on the left should have the logo of nyayadrishti at the top left, and the options Analytics, AI Predictions, Anomaly Detection, Login to go to the respective pages. Index page will not show the sidebar.
+ 
+2. The Analytics, AI Predictions, Anomaly Detection, search by cnr and obviously the home page are open to all (no authentication i.e login required). 
+But to access the Judge and Lawyer Dashboards, successful login is must- Click on login -> Choose to login either as Judge or Lawyer - enter username and password - if first time login then go to set password page after which login details must be saved and the "login" option on the sidebar should become "logout" - i.e the logout logic should be maintained - refer to backend codes and dashboard structure (is_first_login in users table is true at first i.e if the person has never logged in before). When in either of the dashboards, "your dashboard" option must appear in the sidebar (that maps to either the Judge Dashboard or Lawyer Dashboard) so the judge/lawyer can navigate between any of the pages (even the general pages open to all) and then logout once done. After successful logout, login option must appear back on the sidebar.
+
+3. I want the index (home) page with background colour #f8fafc to show Nyayadrishti in big nice font in the centre. Below that use rounded edge boxes to paste total cases, civil cases, criminal cases and pending> 1 year number of cases in 4 rounded edge tabs with same colour as the index screen but a border outline and below that three main tabs (that are buttons) with background colour #0f172a and text colour #f8fafc to go to Analytics, AI Predicitions and Anomaly Detection pages respectively. Please note that navbar should be included as well but not sidebar in this home page. Include the logo of Nyayadrishti (logo.png) at the top left of the page (since sidebar isn't there on the home page). 
+
+sidebar background colour to be #f8fafc, text colour to be #0f172a.
+For the rest of the screen invert these colours.
+Use other colours if necessary.. Use those shades of blue for the analytics: case funnel tab
+
+4. All pages must be dynamic and interactive. Give them a nice uniform aesthetic including rounded edge rectangular buttons. Use the features (endpoints) provided in the backend codes. This must be a winning hackathon Indian judiciary case management dashboard with special focus on the storyline and user experience of judges and lawyers - as you saw in the problem statement pdf.
+
+5. 
+Analytics page - Analytics.py,
+Anomaly Detection - Anomalies.py, 
+AI_Predictions page - predictions.py
+
+Provide the Next.js react based frontend structure first and then continue by sending the code files.
+

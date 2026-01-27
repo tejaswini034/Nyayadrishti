@@ -1,0 +1,79 @@
+Pages:
+
+1. Analytics
+- Tab 1: Case Funnel - based on stage from "hearings" table of the database (NOT CASES TABLE)
+Show funnel stages (Admission → Evidence → Arguments → Orders/Judgment), count of cases in each stage and avg days spent in stage.
+- Tab 2: Case Lifecycle Timeline - time vs stages, points for hearings and gaps highlighting inactivity/delay.
+- Tab 3: Court Performance - Line chart, trend lines and analytics in text format from court_metrics table - include drop down filters for year and month. 
+- Tab 4: Filing year vs avg disposal days line chart - data from cases table for disposed cases only (current_status  disposed)
+- Tab 5: Stage Transition Sankey - hearings table (previous_stage → current_stage)
+
+2. Anomaly Detection
+-identifies cases that deviate from normal judicial timelines or procedural patterns, helping courts proactively intervene before delays become systemic.
+Tab1: Long pending cases, Inactivity and delay
+Tab2: Frequent Adjournments
+Tab3: Stage Stagnation
+Tab4: Reopened Cases
+
+3. AI Predictions - 
+- Tab 1: Predict Disposal time and predict stage progression: Using historical hearings and disposal data, predict disposal time for pending cases (based on cases table)
+Inputs:
+current_stage, days_pending, number_of_hearings, avg_gap_between_hearings, urgency_score
+Output:
+predicted_disposal_days, confidence band, “similar past cases” explanation
+- Tab 2: Bottleneck Risk Scoring for pending cases: Probability of delay,Stage-level risk (Evidence vs Arguments) AND get case recommendation
+
+4. Login - Login for all users in the users table. First time login should send the user to the set password page - where the login credentials must be saved - once that is done the user must be transferred to the judge/lawyer dashboard based on who they are logging in as.
+
+5. Set Password 
+
+6. Search Results (Search by CNR or Judge - use cases table) - when we search a particular cnr number from the cases table - all the relevant information in that row must display.
+When we search via a Judges name - All information about that Judge from the judge_performance table and the  users table must display
+When we search via a Lawyer's name - All information about that lawyer from the lawyer_performance table and the user's table (lawyer relevant) must display. 
+Note that there may be name redundancies, so we should have options on which person to choose and receive details for i.e show disambiguation list: Name and Court / specialization / firm. 
+IMP NOTE: Also Normalize name within code cuz the table doesn't have normalized_name to compare with.
+I should be able to download these results as a pdf - use export.py file for the same
+
+7. Personalized Judge Dashboard - Use users table for judge names - linked through user_id in judges table and id in users table
+- Tab1: Analytics - cases_disposed, pending_cases, clearance_rate, avg_disposal_days from judge_performance table (Normalize name within code cuz the table doesn't have normalized_name to compare with)AND ALSO disposal_year vs number_of_cases_disposed lines graph
+- Tab2: Case Management Overview: Tabular list of cases handled, Co-judges, Lawyers, Stage, Last hearing date, Notes column (future-ready)
+- Tab3: Alerts for aging cases - and suggest action, alerts for today's hearings (via next_hearing_date) and schedule hearing by finding case, current_stage and following a stage progression system. Stage stagnation alerts and suggested next procedural step (rule-based)
+- Tab4: Judge Calender - Derived from: hearings.business_on_date, next_hearing_date (cases table) AND ALSO Hearing Overview - Today's hearings, upcoming hearings (based on next_hearing_date from cases table)
+
+8. Personalized Lawyer Dashboard - User users table for lawyer names - linked through user_id in lawyers table and id in users table. Make use of hearings table by linking cnr number.
+- Tab1: Analytics - practice_areas, years_experience, active_cases, success_rate and firm_name from lawyer_performance table (Normalize name within code cuz the table doesn't have normalized_name to compare with) AND ALSO SOME GRAPH - 
+- Personalized reminders of filing deadlines, upcoming hearings, or cases requiring urgent preparation  
+- Cases managed tabular summary (from users+hearings+lawyers+case_lawyers table)
+- Search Case by CNR number (detailed report - in comparision to general search_by_cnr)
+Also make use of case_lawyers table
+
+- Notes 
+
+Make use of the lawyer_notes and lawyer_reminders table.
+
+--------------
+NOTE:
+Role-based PUBLIC vs PRIVATE views:
+- Judges & lawyers see their own notes
+- Analytics page is aggregate
+- Search page can be downloaded as a pdf
+- Notes/reminders never leak
+
+-> Main goal - create an interactive dynamic judicial case management dashboard that evolve from being descriptive (what has happened) to predictive (what may happen) and even prescriptive (what should be done next). 
+
+NOTE: judges, lawyers and users tables are linked to each other via the user_id attribute in judges and lawyers table and the id attribute in users table. (Users table consists of both judges and lawyers from the other two tables) 
+
+--------
+
+Also keep this in mind:
+Civil cases at the high court level typically go through roughly the following stages: 
+● Office objections / pre-admission 
+● Admission & Framing of charges 
+● Evidence  
+● Arguments 
+● Interlocutory applications (at any stage) or additional submissions 
+● Settlement or revoked (at any stage) 
+● Orders/Judgments 
+● Final Disposal 
+
+

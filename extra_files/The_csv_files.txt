@@ -1,0 +1,113 @@
+I have 5 csv files
+
+cases_cleaned.csv columns:
+1.	cnr_number                    # Unique case identifier
+2.	case_number                   # Court's internal case number
+3.	case_type                     # MFA (Miscellaneous First Appeal)
+4.	combined_case_number          # Formatted case identifier
+5.	court_name                    # Principal Bench at Bengaluru
+6.	court_number                  # Courtroom number
+7.	name_of_high_court            # High Court of Karnataka
+8.	sync_date                     # Last data sync date (m/d/y)
+9.	current_status                # Disposed/Pending
+10.	date_filed                    # Case filing date
+11.	decision_date                 # Disposal date
+12.	filing_number                 # Filing reference
+13.	nature_of_disposal            # How case was decided
+14.	nature_of_disposal_outcome    # Detailed outcome
+15.	under_acts                    # Applicable acts
+16.	under_sections                # Applicable sections
+17.	year                          # Filing year (redundant with filing_year)
+18.	nature_of_disposal_binary     # Contested/Uncontested
+19.	disposal_year                 # Year of disposal
+20.	disposal_days                 # Days from filing to disposal
+21.	filing_year                   # Year of filing
+22. 	current_stage                 # "Final Disposal (After Reopening)", "Reopening Proceedings" if current_status is Disposed. if current_status is Pending, current_stage contains either of "Evidence", "Admission", "Arguments", "Orders/Judgement"
+23. 	days_pending                  # Number of days
+24. 	urgency_score                 # Numerical value
+25. 	next_hearing_date             # date in dd/mm/yyyy format
+26. 	assigned_judge_id
+27. 	assigned_judge_name
+28.	reopened_status               # "ORIGINAL", "REOPENED", "CLOSED_AFTER_REOPENING" (for a few cases only)
+29.	reopened_date                 # Date when reopened
+30.	reopening_grounds             # "NEW_EVIDENCE", "PROCEDURAL_ERROR", "FRAUD", "MATERIAL_MISTAKE"
+31.	original_disposal_date        # Original disposal date before reopening
+32.	reopening_petition_number
+33.	reviewing_judge               # Judge who allowed reopening
+
+For analytics, anomalies and predictions - these details are important
+We have a search option - when we search a particular cnr number from the cases table - all the information in that row over the columns mentioned above must be displayed
+
+---------
+cleaned_hearings.csv columns:
+1.  petitioner_advocate           # Petitioner's lawyer
+2.  respondent_advocate           # Respondent's lawyer
+3.  before_honourable_judge_one      # First judge on bench - main judge
+4.  before_honourable_judge_two      # Second judge on bench
+5.  before_honourable_judge_three    # Third judge on bench (if any)
+6.  sync_date                     # Data sync date (m/d/y)
+7.  combined_case_number          # Links to cases table
+8.  business_on_date              # Hearing date
+9.  purpose_of_hearing            # Purpose of this hearing
+10. court_name                    # Court name
+11. parsing_year                  # Year parsed from data
+12. court_type                    # DistrictCourt/HighCourt
+13. court_state                   # State
+14. court_hall_number             # Courtroom number
+15. full_identifier               # Unique identifier string
+16. previous_hearing_date         # Date of previous hearing
+17. case_type                     # MFA
+18. cnr_number                    # Links to cases table
+19. hearing_id                    # Unique hearing identifier (format: KAHC010503802015-2015-04-25)
+20. remapped_stages               # Standardized stage (ADMISSION, ORDERS/JUDGEMENT,NAN,INTERLOCUTARY APPLICATION)
+
+This is where we get our main details for the judges and lawyers. Our judge and lawyer dashboards take data from here. Each petitioner_advocate and respondent_advocate has his/her own lawyer dashboard. Each before_honourable_judge_one, before_honourable_judge_two, before_honourable_judge_three has his/her own judge dashboard.
+
+When I login as a particular judge - In one tab I should have the option to see all the cases I have attented to - in tabular format - and who were the other judges, who was the petitioner and respondent advocate, what date etc. 
+
+I sign in as a lawyer -> was I the petitioner_advocate or respondent_advocate for this case in tabular format with all the other details. Inside both tables I want one column to be there for notes which the judge or lawyer can type and save (or erase and delete). Other tabs in the judge and lawyer dashboards should include concise graph/chart/summary based data.
+
+----------
+court_metrics.csv -> contains monthly_performance statistics of High court of Karnataka (simulated data)
+1. metric_type	#"monthly_performance"
+2. year 	#(2015 to 2024)
+3. month 	#(1 to 12)
+4. cases_filed
+5. cases_disposed
+6. pending_cases
+7. clearance_rate
+8. avg_disposal_days
+
+- This will be important for one tab in the analytics page - court metrics tab which has filters for year and month.
+- Also important for anomalies page and predictions page
+
+------------
+judge_performance.csv -> contains judge_performance of judges of the high court of Karnataka (simulated_data) for the year 2023
+1. judge_id	#J001, J002 format
+2. judge_name
+3. period 	#(year)
+4. efficiency_score
+5. specialization	#Civil, Constitutional, Commercial, Family
+6. cases_disposed
+7. pending_cases
+8. clearance_rate
+9. avg_disposal_days
+
+- This is important for again judge dashboard of individual judges. The main data must come from the cleaned_hearings.csv but the additional above mentioned data must be noted in another tab (since the judge_name is same). If the particular judge is not matching the properties like efficiency_score, judge_id etc will show "Data not found"
+- Based on similar data, prediction page can also include this as input and have one tab for judge based predictions
+-----------
+
+lawyers_performance.csv -> contains lawyers_performance of lawyers of the high court of Karnataka (simulated_data) 
+1. lawyer_id
+2. lawyer_name		#string name data with spaces (not normalized)
+3. practice_areas 	#("Tax, Property, Criminal" or "Civil" or just "Property" etc)
+4. years_experience
+5. active_cases
+6. success_rate
+7. firm_name		#string data
+
+- This is important for again lawyer dashboard of individual lawyers. The main data must come from the cleaned_hearings.csv but the additional above mentioned data must be noted in another tab (since the lawyer_name is same). If the particular judge is not matching the properties like years_experience, lawyer_id etc - will show "Data not found"
+- Based on similar data, prediction page can also include this as input and have one tab for lawyer based predictions
+
+Note that some cells may be empty or may have NaN in them
+

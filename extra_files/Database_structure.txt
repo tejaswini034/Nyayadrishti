@@ -1,0 +1,295 @@
+PART A — Clean Numbered Database Structure (Authoritative Version)
+
+Table 1: users
+
+Purpose: Authentication and authorization for all system users (judges, lawyers, admins)
+
+1. id – Primary key, auto-incrementing integer
+2. username – Unique login username (normalized to uppercase)
+3. password_hash – Hashed password for authentication
+4. role – User role: admin, judge, or lawyer
+5. name – Full name of the user
+6. email – Email address (optional)
+7. is_first_login – Boolean flag for first login (forces password reset)
+8. is_active – Boolean active/inactive status
+9. court – Court name (judges only)
+10. court_hall – Court hall number (judges only)
+11. specialization – Legal specialization (judges only)
+12. practice_areas – Areas of practice (lawyers only)
+13. years_experience – Years of experience (lawyers only)
+14. firm_name – Law firm name (lawyers only)
+15. metadata_json – Additional user-related metadata
+16. created_at – Timestamp of record creation
+17. updated_at – Timestamp of last update
+
+---
+
+### Table 2: cases
+
+Purpose: Core case-level information from cases_cleaned.csv
+
+1. id – Primary key, auto-incrementing integer
+2. cnr_number – Unique Case Number Record (main identifier)
+3. case_number – Court’s internal case number
+4. combined_case_number – Formatted case identifier
+5. case_type – All cases in the dataset are civil drawn from one case type: MFA (Miscellaneous First Appeal)
+6. court_name – Name of the court
+7. court_number – Court hall number
+8. name_of_high_court – High court name
+9. sync_date – The date on which the data was extracted from the eCourts database. 
+10. current_status – Pending or Disposed
+11. current_stage – Orders/Judgement, Arguments, Admission, Evidence for only Pending cases
+12. date_filed – The date when the lawyer filed a case.
+13. decision_date – Disposal date 
+14. next_hearing_date – Next scheduled hearing date
+15. disposal_days – Days from filing to disposal
+16. days_pending – Days the case has been pending
+17. urgency_score – Computed urgency score
+18. assigned_judge_id – Assigned judge ID
+19. assigned_judge_name – Assigned judge name
+20. nature_of_disposal – Mode of disposal
+21. nature_of_disposal_outcome – Detailed disposal outcome
+22. nature_of_disposal_binary – Contested or uncontested
+23. under_acts – Applicable acts
+24. under_sections – Applicable sections
+25. filing_year – Filing year
+26. disposal_year – Disposal year
+27. reopened_status – ORIGINAL, REOPENED, or CLOSED_AFTER_REOPENING
+28. reopened_date – Reopening date
+29. reopening_grounds – Grounds for reopening
+30. original_disposal_date – Original disposal date
+31. reopening_petition_number – Reopening petition number
+32. reviewing_judge – Judge who allowed reopening
+33. metadata_json – Remaining CSV fields as JSON
+34. created_at – Timestamp of record creation
+35. updated_at – Timestamp of last update
+
+
+nature_of_disposal: provides some clarity into how the case was decided by the court, but this field is often not filled.  
+nature_of_disposal_binary: ‘contested’ or ‘uncontested’
+nature_of_disposal_outcome: the second is more detailed
+
+---
+
+### Table 3: hearings
+
+Purpose: Hearing-level data from cleaned_hearings.csv (primary dashboard source)
+
+1. id – Primary key, auto-incrementing integer
+2. cnr_number – Foreign key to cases
+3. hearing_id – Unique hearing identifier
+4. business_on_date – Hearing date
+5. previous_hearing_date – Previous hearing date
+6. purpose_of_hearing – Hearing purpose
+7. stage – Standardized hearing stage
+8. petitioner_advocate – Petitioner’s lawyer name
+9. respondent_advocate – Respondent’s lawyer name
+10. before_honourable_judge_one – First bench judge
+11. before_honourable_judge_two – Second bench judge
+12. before_honourable_judge_three – Third bench judge
+13. court_name – Court name
+14. court_type – DistrictCourt or HighCourt
+15. court_state – State
+16. court_hall_number – Court hall number
+17. sync_date – Synchronization date
+18. parsing_year – Parsed year
+19. metadata_json – Remaining hearing fields
+20. created_at – Timestamp of record creation
+21. updated_at – Timestamp of last update
+
+---
+
+### Table 4: judges
+
+Purpose: Master judge registry extracted from hearings
+
+1. id – Primary key
+2. judge_code – Unique code (J001, J002, etc.)
+3. name – Judge’s full name
+4. normalized_name – Uppercase normalized name
+5. user_id – Foreign key to users
+6. created_at – Timestamp
+
+---
+
+### Table 5: lawyers
+
+Purpose: Master lawyer registry extracted from hearings
+
+1. id – Primary key
+2. lawyer_code – Unique code (L001, L002, etc.)
+3. name – Lawyer’s full name
+4. normalized_name – Uppercase normalized name
+5. user_id – Foreign key to users
+6. created_at – Timestamp
+
+---
+
+### Table 6: case_judges
+
+Purpose: Case-to-judge many-to-many mapping
+
+1. id – Primary key
+2. cnr_number – Foreign key to cases
+3. judge_id – Foreign key to judges
+4. bench_position – Bench order (1, 2, or 3)
+5. created_at – Timestamp
+
+---
+
+### Table 7: case_lawyers
+
+Purpose: Case-to-lawyer many-to-many mapping
+
+1. id – Primary key
+2. cnr_number – Foreign key to cases
+3. lawyer_id – Foreign key to lawyers
+4. side – petitioner or respondent
+5. created_at – Timestamp
+
+---
+
+### Table 8: court_metrics
+
+Purpose: Monthly court-level performance metrics
+
+1. id – Primary key
+2. metric_type – monthly_performance
+3. year – Year
+4. month – Month (1–12)
+5. cases_filed – Number of cases filed
+6. cases_disposed – Number of cases disposed
+7. pending_cases – Pending cases count
+8. clearance_rate – Clearance rate
+9. avg_disposal_days – Average disposal days
+10. metadata_json – Additional metrics
+
+---
+
+### Table 9: judge_performance
+
+Purpose: Individual judge performance metrics
+
+1. id – Primary key
+2. judge_id – Judge code
+3. judge_name – Judge name
+4. period – Year
+5. efficiency_score – Score (0–100)
+6. specialization – Legal specialization
+7. cases_disposed – Cases disposed
+8. pending_cases – Pending cases
+9. clearance_rate – Clearance rate
+10. avg_disposal_days – Average disposal days
+11. metadata_json – Additional data
+
+---
+
+### Table 10: lawyer_performance
+
+Purpose: Individual lawyer performance metrics
+
+1. id – Primary key
+2. lawyer_id – Lawyer code
+3. lawyer_name – Lawyer name
+4. practice_areas – Practice areas
+5. years_experience – Experience in years
+6. active_cases – Active cases count
+7. success_rate – Success percentage
+8. firm_name – Firm name
+9. metadata_json – Additional data
+
+---
+
+### Table 11: lawyer_notes
+
+Purpose: Private case notes for lawyers
+
+1. id – Primary key
+2. lawyer_name – Lawyer name (denormalized)
+3. cnr_number – Case identifier
+4. notes – Note content
+5. created_at – Creation timestamp
+6. updated_at – Update timestamp
+
+---
+
+### Table 12: lawyer_reminders
+
+Purpose: Lawyer reminders for hearings and deadlines
+
+1. id – Primary key
+2. lawyer_name – Lawyer name
+3. cnr_number – Case identifier
+4. reminder_date – Reminder datetime
+5. description – Reminder description
+6. priority – low, medium, or high
+7. is_completed – Completion flag
+8. created_at – Creation timestamp
+
+---
+
+Civil cases at the high court level typically go through roughly the following stages: 
+● Office objections / pre-admission 
+● Admission & Framing of charges 
+● Evidence  
+● Arguments 
+● Interlocutory applications (at any stage) or additional submissions 
+● Settlement or revoked (at any stage) 
+● Orders/Judgments 
+● Final Disposal 
+
+* Case lifecycle funnel → cases + hearings + stages
+* Judge workload management → case_judges + hearings
+* Lawyer portfolio tracking → case_lawyers + hearings
+* Personal notes and reminders → lawyer_notes, lawyer_reminders
+* Analytics and bottlenecks → court_metrics, judge_performance, lawyer_performance
+* Role-based dashboards → users + role column
+
+This directly satisfies the “process funnel”, “nudges”, and “personalized dashboards” requirement stated in the problem statement .
+
+---
+
+### 2. Alignment with Backend Structure
+
+
+* app/models/database_models.py → All tables map cleanly
+* app/api/judges.py, lawyers.py → Driven primarily by hearings
+* app/api/analytics.py → court_metrics + performance tables
+* app/api/predictions.py → performance + historical cases
+* app/api/search.py → cases (CNR-based retrieval)
+
+---
+
+### 3. One Important Structural Insight (Do Not Ignore)
+
+Judges and lawyers are **not derived from users first**.
+They are **derived from cleaned_hearings.csv**, and only *optionally* linked to users for login.
+
+Your current design correctly reflects this reality.
+
+However:
+
+* Matching for dashboards **must always use normalized_name**
+* Performance tables must be LEFT JOINed (Data may not exist → “Data not found”)
+
+This matches your CSV constraints perfectly .
+
+---
+
+
+## Summary of Relationships:
+
+1. **users ↔ judges/lawyers**: One-to-one (judges/lawyers have login accounts)
+2. **cases ↔ hearings**: One-to-many (one case, multiple hearings)
+3. **cases ↔ judges**: Many-to-many through `case_judges`
+4. **cases ↔ lawyers**: Many-to-many through `case_lawyers`
+5. **judges ↔ judge_performance**: Linked by `judge_name`
+6. **lawyers ↔ lawyer_performance**: Linked by `lawyer_name`
+7. **lawyers ↔ lawyer_notes/reminders**: One-to-many (multiple notes/reminders per lawyer)
+
+This structure supports:
+- **Search functionality**: All case details searchable by CNR
+- **Judge Dashboard**: Cases attended, co-judges, lawyers, dates
+- **Lawyer Dashboard**: Cases with role, performance metrics, notes
+- **Analytics**: Court metrics, judge/lawyer performance analysis
+- **Predictions**: Based on historical performance data
